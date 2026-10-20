@@ -188,6 +188,18 @@ catalogue itself: `GET /v1/event-catalog` returns one entry per event with its
 credential exercises that same call. It is also documented at
 <https://docs.factuarea.com/guides/events>.
 
+Some ERP events do not come from a user's action but from a scheduled sweep that
+Factuarea runs. `purchase_order.overdue` is the example: it is emitted once for
+each expected delivery date of a purchase order that has passed, and it can be
+emitted again if that date changes. Events like this reach the picker the same
+way as the rest, with no update of this package.
+
+The public events for sales orders, delivery notes and stock transfers can be
+emitted at more moments and with more fields than before (a received return, an
+invoice created from a delivery note, a transfer with its locations and its
+labelled status). They reach the picker the same way, with no update of this
+package.
+
 None of this adds a permission to the node. The picker needs `events:read` and
 nothing more, whichever family it lists, because the catalogue is one global
 endpoint rather than one endpoint per resource: the four scopes in the table

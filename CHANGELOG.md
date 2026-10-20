@@ -37,6 +37,15 @@ without a release would have been false.
 - Tests that drive the real client over a doubled HTTP helper on a catalogue
   containing ERP events: an active one is offered, one the catalogue marks
   `coming_soon` is not, and neither needs a change under `src/`.
+- `test/loadEventOptionsErpFamilies.test.ts`: the purchase-order family, with
+  `purchase_order.overdue`, offered in full and in name order from a fixture
+  catalogue, and the same family without that event offered without it; the
+  README describes events that come from a scheduled sweep.
+- `test/loadEventOptionsErpInternalEvents.test.ts`: a fixture catalogue without
+  the internal ERP events yields a picker without them, and one that lists them
+  yields a picker that offers them, so the guarantee is the catalogue's; the
+  README describes the wider moments and fields of the sales-order, delivery-note
+  and stock-transfer events.
 
 ### Changed
 
