@@ -172,7 +172,7 @@ const EVENT_NAME_SAMPLE_SIZE = 5;
  * Event-name literals the artefact may carry anyway, ENUMERATED one at a time
  * and keyed by the reason, in the same shape as `FORBIDDEN_MODULES` above.
  *
- * IT IS EMPTY, AND THAT IS THE POINT. An entry names one file and one exact
+ * IT HOLDS ONLY THE ACCOUNT EVENTS, AND THAT IS THE POINT. An entry names one file and one exact
  * name. A PATTERN IS FORBIDDEN HERE — a directory, a family prefix, a regular
  * expression — because a pattern blesses every future list that happens to
  * match it, and that is how a guardrail stops guarding without anyone deciding
@@ -181,7 +181,31 @@ const EVENT_NAME_SAMPLE_SIZE = 5;
  *
  * @type {Record<string, Array<{file: string, name: string}>>}
  */
-const EVENT_LITERAL_EXCEPTIONS = {};
+const ACCOUNT_CATALOG_FILE = 'dist/src/nodes/FactuareaTrigger/accountEventCatalog.js';
+
+const EVENT_LITERAL_EXCEPTIONS = {
+	// No route serves the account events: they are disjoint from the public
+	// catalogue the picker reads live, so Account mode needs its own fixed list,
+	// and `test/accountEventCatalog.test.ts` keeps it equal to the contract's
+	// `AccountEventType` enum. Fifteen exact names in one file, never a pattern.
+	'the account events are served by no catalogue route; the fixed list is checked against the contract': [
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.member_added' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.member_removed' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.member_role_changed' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.owner_transferred' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.member_grant_changed' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.access_granted' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.access_revoked' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.access_level_changed' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.managed_account_provisioned' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.managed_account_claimed' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.management_ended' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.nif_added' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.nif_transferred' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.nif_archived' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.import_completed' },
+	],
+};
 
 /** `<file>|<name>` for every declared exception, flattened from the table above. */
 const EVENT_LITERAL_EXCEPTION_KEYS = new Set(
