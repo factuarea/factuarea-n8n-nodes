@@ -316,7 +316,7 @@ describe('FactuareaTrigger — refused delivery', () => {
 		// Signed over the original bytes, delivered with different ones: exactly
 		// what a body modified in transit looks like.
 		const signedRaw = JSON.stringify(eventBody());
-		const tampered = eventBody({ type: 'invoice.voided' });
+		const tampered = eventBody({ type: 'invoice.cancelled' });
 		const double = webhookDouble({
 			body: tampered,
 			rawBody: JSON.stringify(tampered),

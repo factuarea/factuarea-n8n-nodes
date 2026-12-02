@@ -20,6 +20,11 @@ import type { FactuareaHttpRequestOptions } from '../src/client/types';
  * constant or fixture list of event names, for the reason documented in
  * `loadEventOptions.test.ts`.
  *
+ * The final catalogue lists `purchase_order.overdue` as `available` and
+ * announces no event as `coming_soon`. The cases that withhold it run on a
+ * catalogue that WOULD announce it: the status is part of the contract
+ * (`EventCatalogEntry.status`), and the filter is the node's whatever the name.
+ *
  * Like its sibling, this file is TypeScript: it only runs after `npm run build`.
  */
 

@@ -21,10 +21,11 @@ import type { FactuareaHttpRequestOptions } from '../src/client/types';
  * or fixture list of event names, for the reason documented in
  * `loadEventOptions.test.ts`.
  *
- * This file fixes the whole family and its order. Whether `purchase_order.overdue`
- * is offered while the catalogue declares it `available` and withheld while it
- * declares it `coming_soon` is covered by
- * `loadEventOptionsPurchaseOrderOverdue.test.ts`.
+ * This file fixes the whole family and its order, and then the eight ERP
+ * families together with the store-order family, as the final public API
+ * document lists them. Whether `purchase_order.overdue` is offered while the
+ * catalogue declares it `available` and withheld while it declares it
+ * `coming_soon` is covered by `loadEventOptionsPurchaseOrderOverdue.test.ts`.
  *
  * Like its siblings, this file is TypeScript: it only runs after `npm run build`.
  */
@@ -156,5 +157,93 @@ describe('loadEventOptions — the purchase-order family', () => {
 			options.some((option) => option.value === 'purchase_order.overdue'),
 			false,
 		);
+	});
+});
+
+describe('loadEventOptions — the eight ERP families of the final catalogue', () => {
+	it('offers every event of the eight families and of the store-order family, sorted by name', async () => {
+		// Written out family by family from `enabled_events` of the final public
+		// API document (sha256 a98bde4c...), which lists 215 event types in all: 41
+		// in the eight ERP families and 3 in the store-order family. The catalogue
+		// announces none of them as `coming_soon`.
+		const families: Record<string, string[]> = {
+			sales_order: [
+				'sales_order.created',
+				'sales_order.updated',
+				'sales_order.confirmed',
+				'sales_order.partially_served',
+				'sales_order.served',
+				'sales_order.partially_invoiced',
+				'sales_order.invoiced',
+				'sales_order.cancelled',
+				'sales_order.closed',
+				'sales_order.email_sent',
+				'sales_order.email_failed',
+			],
+			purchase_order: [
+				'purchase_order.created',
+				'purchase_order.sent',
+				'purchase_order.confirmed',
+				'purchase_order.partially_received',
+				'purchase_order.received',
+				'purchase_order.billed',
+				'purchase_order.cancelled',
+				'purchase_order.overdue',
+			],
+			goods_receipt: ['goods_receipt.created', 'goods_receipt.posted', 'goods_receipt.cancelled'],
+			warehouse: ['warehouse.created', 'warehouse.updated', 'warehouse.archived'],
+			stock_reservation: [
+				'stock_reservation.created',
+				'stock_reservation.released',
+				'stock_reservation.consumed',
+			],
+			stock_transfer: [
+				'stock_transfer.dispatched',
+				'stock_transfer.received',
+				'stock_transfer.cancelled',
+			],
+			fulfilment: [
+				'fulfilment.prepared',
+				'fulfilment.handed_over',
+				'fulfilment.in_transit',
+				'fulfilment.delivered',
+				'fulfilment.failed',
+			],
+			return: [
+				'return.requested',
+				'return.approved',
+				'return.received',
+				'return.refunded',
+				'return.rejected',
+			],
+			order: ['order.received', 'order.invoiced', 'order.refunded'],
+		};
+		const names = Object.values(families).flat();
+		const bySortOrder = (left: string, right: string): number => left.localeCompare(right, 'en');
+
+		// The catalogue lists the events in the order of the cycle and the picker
+		// reorders them, so the fixture is handed over reversed.
+		const context = withCatalogue(
+			catalogue(...[...names].reverse().map((name) => entry(name, 'available'))),
+		);
+
+		const options = await loadEventOptions.call(context);
+
+		assert.equal(options.length, 44);
+		assert.deepEqual(
+			options.map((option) => option.value),
+			[...names].sort(bySortOrder),
+		);
+
+		// Family by family, so a failure names the family that lost an event.
+		for (const [family, members] of Object.entries(families)) {
+			assert.deepEqual(
+				options
+					.map((option) => String(option.value))
+					.filter((value) => value.startsWith(`${family}.`)),
+				[...members].sort(bySortOrder),
+				family,
+			);
+		}
 	});
 });

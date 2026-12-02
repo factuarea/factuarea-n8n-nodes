@@ -211,7 +211,7 @@ describe('createFactuareaApiClient — request shape', () => {
 			answer(200, {
 				data: [
 					{ name: 'invoice.paid', category: 'invoice', description: 'Factura cobrada', status: 'available' },
-					{ name: 'order.received', category: 'order', description: 'Pedido recibido', status: 'coming_soon' },
+					{ name: 'order.received', category: 'order', description: 'Pedido de tienda recibido', status: 'coming_soon' },
 					{ name: 'quote.approved', category: 'quote', description: 'Presupuesto aceptado', status: 'available' },
 				],
 			}),
@@ -1142,7 +1142,7 @@ describe('createFactuareaApiClient — the ERP entries meet the same status filt
 			answer(200, {
 				data: [
 					{ name: 'sales_order.confirmed', category: 'sales_order', description: 'Pedido de venta confirmado', status: 'available' },
-					{ name: 'order.received', category: 'order', description: 'Pedido recibido', status: 'coming_soon' },
+					{ name: 'order.received', category: 'order', description: 'Pedido de tienda recibido', status: 'coming_soon' },
 					{ name: 'goods_receipt.posted', category: 'goods_receipt', description: 'Recepción contabilizada', status: 'available' },
 					{ name: 'return.refunded', category: 'return', description: 'Devolución reembolsada', status: 'available' },
 				],

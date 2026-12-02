@@ -470,10 +470,11 @@ describe('loadEventOptions — company mode never offers an account event', () =
  * these cases run in the validation phase of this change and not in the phase
  * that writes them.
  *
- * Names measured on 2026-09-17 against
- * `backend/app/Webhooks/Domain/ValueObject/EventName.php` in the Factuarea
- * monorepo: forty ERP names in the active catalogue and `order.received` still
- * announced as `coming_soon`.
+ * Names checked on 2026-12-02 against `enabled_events` of the final public API
+ * document (sha256 a98bde4c...): 41 ERP names and the 3 store-order names, all
+ * of them `available`. The final catalogue announces no event as `coming_soon`,
+ * so the cases below that withhold one run on a catalogue that would announce
+ * it: the status is part of the contract (`EventCatalogEntry.status`).
  */
 
 describe('loadEventOptions — a family of events the package never knew about', () => {
@@ -502,11 +503,11 @@ describe('loadEventOptions — a family of events the package never knew about',
 
 		const options = await loadEventOptions.call(double.context);
 
-		// `order.received` was the single announced entry of the monorepo's
-		// `EventName::RESERVED` when this was written, and it is being promoted
-		// to available in the same wave. Which names are announced at any moment
+		// `order.received` was the last announced entry of the monorepo's
+		// `EventName::RESERVED` and is `available` in the final catalogue, so
+		// nothing is announced today. Which names are announced at any moment
 		// is the catalogue's business: this node reads the STATUS and never the
-		// name, which is why that promotion needs no release of this package
+		// name, which is why that promotion needed no release of this package
 		// either.
 		assert.deepEqual(
 			options.map((option) => option.value),

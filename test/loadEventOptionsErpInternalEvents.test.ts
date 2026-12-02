@@ -11,6 +11,12 @@ import type { FactuareaHttpRequestOptions } from '../src/client/types';
  * The internal events of the ERP never reach the picker, and the reason lives in
  * the public catalogue, not in this node.
  *
+ * The five internal names below are domain events the app records and does not
+ * publish as webhook events: some surface in the activity of a document, one is
+ * a failure of the store outbox. They are absent from the 215 `enabled_events`
+ * of the final public API document, so the catalogue never lists them. The
+ * available names in the first case are all in that list.
+ *
  * Same double as `loadEventOptions.test.ts`: a stand-in for
  * `ILoadOptionsFunctions` that carries only `getCredentials` and
  * `helpers.httpRequest`, so the REAL client runs in every case. Nothing under
@@ -72,12 +78,12 @@ describe('loadEventOptions — internal ERP events', () => {
 				entry('stock_transfer.dispatched', 'available'),
 				entry('goods_receipt.created', 'available'),
 				entry('purchase_order.overdue', 'available'),
-				entry('integration.store_connected', 'available'),
+				entry('order.received', 'available'),
 				entry('sales_order.cancelled', 'available'),
 				entry('stock_transfer.received', 'available'),
-				entry('goods_receipt.confirmed', 'available'),
+				entry('goods_receipt.posted', 'available'),
 				entry('purchase_order.created', 'available'),
-				entry('integration.store_disconnected', 'available'),
+				entry('order.refunded', 'available'),
 			),
 		);
 
@@ -86,10 +92,10 @@ describe('loadEventOptions — internal ERP events', () => {
 		assert.deepEqual(
 			options.map((option) => option.value),
 			[
-				'goods_receipt.confirmed',
 				'goods_receipt.created',
-				'integration.store_connected',
-				'integration.store_disconnected',
+				'goods_receipt.posted',
+				'order.received',
+				'order.refunded',
 				'purchase_order.created',
 				'purchase_order.overdue',
 				'sales_order.cancelled',

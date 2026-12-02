@@ -388,7 +388,7 @@ describe('check-package-constraints', () => {
 		// Two artefacts that differ by exactly one line. The threshold is then a
 		// number this suite holds, not a number somebody reads off the gate and
 		// trusts: move it in the gate alone and this case goes red.
-		const names = ['purchase_order.approved', 'goods_receipt.posted', 'stock_transfer.dispatched'];
+		const names = ['purchase_order.sent', 'goods_receipt.posted', 'stock_transfer.dispatched'];
 		assert.equal(
 			names.length,
 			EVENT_NAME_GROUP_THRESHOLD,
