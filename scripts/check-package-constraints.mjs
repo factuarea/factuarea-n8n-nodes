@@ -187,7 +187,7 @@ const EVENT_LITERAL_EXCEPTIONS = {
 	// No route serves the account events: they are disjoint from the public
 	// catalogue the picker reads live, so Account mode needs its own fixed list,
 	// and `test/accountEventCatalog.test.ts` keeps it equal to the contract's
-	// `AccountEventType` enum. Fifteen exact names in one file, never a pattern.
+	// `AccountEventType` enum. Seventeen exact names in one file, never a pattern.
 	'the account events are served by no catalogue route; the fixed list is checked against the contract': [
 			{ file: ACCOUNT_CATALOG_FILE, name: 'account.member_added' },
 			{ file: ACCOUNT_CATALOG_FILE, name: 'account.member_removed' },
@@ -204,6 +204,8 @@ const EVENT_LITERAL_EXCEPTIONS = {
 			{ file: ACCOUNT_CATALOG_FILE, name: 'account.nif_transferred' },
 			{ file: ACCOUNT_CATALOG_FILE, name: 'account.nif_archived' },
 			{ file: ACCOUNT_CATALOG_FILE, name: 'account.import_completed' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.seats_updated' },
+			{ file: ACCOUNT_CATALOG_FILE, name: 'account.offer_package_ended' },
 	],
 };
 

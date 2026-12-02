@@ -169,7 +169,7 @@ export const factuareaTriggerProperties: INodeProperties[] = [
 		default: [],
 		required: true,
 		description:
-			'Which Factuarea events start this workflow. The options are read from the live public catalogue using the selected credential, so an event that Factuarea has announced but cannot emit yet is not offered. In account mode the fifteen account events (members, access, managed accounts, tax ids and imports) are offered as well, because no public catalogue lists them. The selection is sent to Factuarea when the workflow is activated: changing it later takes effect on the next activation, because the delivery destination is created once with the events chosen at that moment.',
+			'Which Factuarea events start this workflow. The options are read from the live public catalogue using the selected credential, so an event that Factuarea has announced but cannot emit yet is not offered. In account mode the seventeen account events (members, access, managed accounts, tax ids, imports, seats and offers) are offered as well, because no public catalogue lists them. The selection is sent to Factuarea when the workflow is activated: changing it later takes effect on the next activation, because the delivery destination is created once with the events chosen at that moment.',
 	},
 	{
 		displayName: 'Timestamp Tolerance (Seconds)',

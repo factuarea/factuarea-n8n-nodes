@@ -122,7 +122,7 @@ describe('loadEventOptions — what the picker offers', () => {
 			catalogue(
 				entry('invoice.paid', 'available'),
 				entry('order.received', 'coming_soon'),
-				entry('quote.accepted', 'available'),
+				entry('quote.approved', 'available'),
 			),
 		);
 
@@ -133,7 +133,7 @@ describe('loadEventOptions — what the picker offers', () => {
 		// itself had suggested.
 		assert.deepEqual(
 			options.map((option) => option.name),
-			['invoice.paid', 'quote.accepted'],
+			['invoice.paid', 'quote.approved'],
 		);
 	});
 
@@ -209,9 +209,9 @@ describe('loadEventOptions — ordering', () => {
 	it('orders the options by name whatever order the catalogue returns them in', async () => {
 		const double = withCatalogue(
 			catalogue(
-				entry('quote.accepted', 'available'),
+				entry('quote.approved', 'available'),
 				entry('invoice.paid', 'available'),
-				entry('client.created', 'available'),
+				entry('contact.created', 'available'),
 			),
 		);
 
@@ -219,12 +219,12 @@ describe('loadEventOptions — ordering', () => {
 
 		assert.deepEqual(
 			options.map((option) => option.value),
-			['client.created', 'invoice.paid', 'quote.accepted'],
+			['contact.created', 'invoice.paid', 'quote.approved'],
 		);
 	});
 
 	it('produces the same order for the same catalogue however it is shuffled', async () => {
-		const names = ['quote.accepted', 'invoice.paid', 'client.created', 'invoice.sent'];
+		const names = ['quote.approved', 'invoice.paid', 'contact.created', 'invoice.sent'];
 
 		// The comparison is pinned to `'en'` so the order does not depend on the
 		// host locale: two n8n instances rendering the same catalogue differently
@@ -243,7 +243,7 @@ describe('loadEventOptions — ordering', () => {
 		);
 		assert.deepEqual(
 			first.map((option) => option.value),
-			['client.created', 'invoice.paid', 'invoice.sent', 'quote.accepted'],
+			['contact.created', 'invoice.paid', 'invoice.sent', 'quote.approved'],
 		);
 	});
 });
@@ -327,13 +327,13 @@ function inMode(double: Double, listenOn: unknown): Double {
 }
 
 describe('loadEventOptions — account mode offers the account events as well', () => {
-	it('offers the available catalogue events plus the fifteen account events', async () => {
+	it('offers the available catalogue events plus the seventeen account events', async () => {
 		const double = inMode(
 			withCatalogue(
 				catalogue(
 					entry('invoice.paid', 'available'),
 					entry('order.received', 'coming_soon'),
-					entry('quote.accepted', 'available'),
+					entry('quote.approved', 'available'),
 				),
 			),
 			'account',
@@ -344,9 +344,9 @@ describe('loadEventOptions — account mode offers the account events as well', 
 
 		assert.deepEqual(
 			[...values].sort(),
-			['invoice.paid', 'quote.accepted', ...ACCOUNT_EVENT_CATALOG].sort(),
+			['invoice.paid', 'quote.approved', ...ACCOUNT_EVENT_CATALOG].sort(),
 		);
-		assert.equal(values.filter((value) => String(value).startsWith('account.')).length, 15);
+		assert.equal(values.filter((value) => String(value).startsWith('account.')).length, 17);
 		// The announced-but-not-emitted rule still holds in this mode.
 		assert.equal(values.includes('order.received'), false);
 	});
@@ -363,7 +363,7 @@ describe('loadEventOptions — account mode offers the account events as well', 
 
 	it('orders the merged list by name and describes every option', async () => {
 		const double = inMode(
-			withCatalogue(catalogue(entry('quote.accepted', 'available'), entry('client.created', 'available'))),
+			withCatalogue(catalogue(entry('quote.approved', 'available'), entry('contact.created', 'available'))),
 			'account',
 		);
 
@@ -386,7 +386,7 @@ describe('loadEventOptions — account mode offers the account events as well', 
 		const options = await loadEventOptions.call(double.context);
 
 		assert.equal(options.filter((option) => option.value === 'account.member_added').length, 1);
-		assert.equal(options.length, 15);
+		assert.equal(options.length, ACCOUNT_EVENT_CATALOG.length);
 	});
 
 	it('does not turn a failed catalogue read into a list of account events only', async () => {
@@ -407,7 +407,7 @@ describe('loadEventOptions — company mode never offers an account event', () =
 	] as const) {
 		it(`offers no name starting with account. with ${label}`, async () => {
 			const double = inMode(
-				withCatalogue(catalogue(entry('invoice.paid', 'available'), entry('quote.accepted', 'available'))),
+				withCatalogue(catalogue(entry('invoice.paid', 'available'), entry('quote.approved', 'available'))),
 				mode,
 			);
 
@@ -417,7 +417,7 @@ describe('loadEventOptions — company mode never offers an account event', () =
 			// one would be an option the node cannot activate.
 			assert.deepEqual(
 				options.map((option) => option.value),
-				['invoice.paid', 'quote.accepted'],
+				['invoice.paid', 'quote.approved'],
 			);
 			assert.equal(
 				options.some((option) => String(option.value).startsWith('account.')),
@@ -523,11 +523,11 @@ describe('loadEventOptions — a family of events the package never knew about',
 				entry('stock_transfer.dispatched', 'available'),
 				entry('order.received', 'coming_soon'),
 				entry('return.refunded', 'available'),
-				entry('client.created', 'available'),
+				entry('contact.created', 'available'),
 				entry('goods_receipt.posted', 'available'),
 				entry('purchase_order.received', 'available'),
 				entry('fulfilment.delivered', 'available'),
-				entry('quote.accepted', 'available'),
+				entry('quote.approved', 'available'),
 				entry('stock_reservation.released', 'available'),
 				entry('sales_order.cancelled', 'available'),
 			),
@@ -543,12 +543,12 @@ describe('loadEventOptions — a family of events the package never knew about',
 		assert.deepEqual(
 			options.map((option) => option.value),
 			[
-				'client.created',
+				'contact.created',
 				'fulfilment.delivered',
 				'goods_receipt.posted',
 				'invoice.paid',
 				'purchase_order.received',
-				'quote.accepted',
+				'quote.approved',
 				'return.refunded',
 				'sales_order.cancelled',
 				'sales_order.confirmed',

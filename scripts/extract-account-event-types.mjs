@@ -14,7 +14,7 @@
  * document produces a visibly different vector.
  *
  * Exit codes: 0 written, 1 usage or unreadable document, 3 the schema is not
- * the expected list of 15 `account.*` names.
+ * the expected list of 17 `account.*` names.
  */
 
 import { createHash } from 'node:crypto';
@@ -30,7 +30,7 @@ const OUT = path.resolve(
 	'account-event-types.json',
 );
 const COMMAND = 'node scripts/extract-account-event-types.mjs <path-to-openapi.json>';
-const EXPECTED_COUNT = 15;
+const EXPECTED_COUNT = 17;
 
 const source = process.argv[2];
 
@@ -84,7 +84,7 @@ if (
 const vector = {
 	$meta: {
 		description:
-			'The fifteen account.* event types, extracted from components.schemas.AccountEventType.enum of the frozen public API document. Do not edit by hand: regenerate with the extraction command.',
+			'The seventeen account.* event types, extracted from components.schemas.AccountEventType.enum of the frozen public API document. Do not edit by hand: regenerate with the extraction command.',
 		source: 'the frozen Factuarea public API OpenAPI document (openapi-public.json)',
 		source_sha256: sha256(bytes),
 		source_canonical_digest: sha256(JSON.stringify(canonical(document))),

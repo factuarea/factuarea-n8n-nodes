@@ -212,7 +212,7 @@ describe('createFactuareaApiClient — request shape', () => {
 				data: [
 					{ name: 'invoice.paid', category: 'invoice', description: 'Factura cobrada', status: 'available' },
 					{ name: 'order.received', category: 'order', description: 'Pedido recibido', status: 'coming_soon' },
-					{ name: 'quote.accepted', category: 'quote', description: 'Presupuesto aceptado', status: 'available' },
+					{ name: 'quote.approved', category: 'quote', description: 'Presupuesto aceptado', status: 'available' },
 				],
 			}),
 		);
@@ -229,7 +229,7 @@ describe('createFactuareaApiClient — request shape', () => {
 		// user could not act on.
 		assert.deepEqual(
 			entries.map((entry) => entry.name),
-			['invoice.paid', 'quote.accepted'],
+			['invoice.paid', 'quote.approved'],
 		);
 	});
 });
