@@ -23,6 +23,35 @@ returns. It is recorded in the Factuarea monorepo as the change
 > a review date in the past: a decision record nobody revisited reads exactly like
 > a current one, which is the failure this note exists to prevent.
 
+## Re-measured on 2026-12-02, with the ERP contract final
+
+The public API document that carries the ERP is now final: it lists 969
+operations in 774 paths, and its reference is published at
+<https://docs.factuarea.com> with the Factuarea release of that date. That is
+the observable signal condition 1 below asks for. **The decision stands**,
+because condition 2 is not met by anything recorded here: it needs an issue that
+names a workflow the two paths below cannot build, and this record has none.
+Version 0.3.0 of this package is released for two new `account.*` events, not
+for the ERP.
+
+Two figures of the table below are superseded, measured the same way on the
+same date:
+
+- Write routes: 82 `POST`, `PUT`, `PATCH` and `DELETE` declarations in the v1
+  route files of the sales order, purchase order, warehouse and returns
+  contexts, of which three are query-style lookups, so 79 writes where the table
+  counted 58. The final document agrees with the declarations: its non-`GET`
+  operations are 25 under Sales Orders, 22 under Purchase Orders and 5 under
+  Goods Receipts, 12 under Warehouses and 10 under Stock Transfers, and 8 under
+  Returns.
+- MCP tools: 179 in the sales order, purchase order, warehouse, fulfilment and
+  returns domains (40, 54, 48, 21 and 16), out of the 893 the server publishes
+  to a holder of the enterprise plan with every scope.
+
+The remark under "And doing all of it twice" that the ERP reference is not yet
+published describes 2026-09-17 and no longer holds. Everything else in this
+record is as it was written on that date.
+
 ## What an action node would be, and what this package publishes instead
 
 An **action** node is one a workflow puts in the middle of a chain to make
@@ -48,7 +77,7 @@ row names where it came from, so it can be re-checked rather than trusted.
 | Create, edit, confirm, cancel, close, convert, send or delete a sales order, a purchase order, a goods receipt, a warehouse, a stock transfer or a return | REST writes on the public API, on the company axis: `POST /v1/companies/{company}/sales-orders`, `POST /v1/companies/{company}/sales-orders/{id}/confirm`, and so on. 58 write routes in the sales order, purchase order, warehouse and returns contexts alone — 61 `POST`, `PATCH` and `DELETE` declarations, of which three are query-style lookups rather than writes — all reachable from n8n's HTTP Request node | The v1 route file of each bounded context, `backend/app/<Context>/Infrastructure/Http/Routes/v1-public.php` |
 | Retry a write without performing it twice | The `Idempotency-Key` header. The result is stored for 24 hours and replayed with `Idempotent-Replayed: true`; reusing a key with a different body is refused with `409`; on operations whose repetition has an external or irreversible effect the header is required, and its absence is refused with `422 idempotency_key_required` | `backend/app/PublicApi/Infrastructure/Http/Middleware/EnforceIdempotency.php`; documented at <https://docs.factuarea.com/guides/idempotency> |
 | Authenticate those calls with the credential already configured here | The same **Factuarea API** credential this package ships. It declares a generic authentication rule, which is what lets the HTTP Request node pick it as a predefined credential type instead of asking for the key a second time | `src/credentials/FactuareaApi.credentials.ts` |
-| Let an AI step choose the operation rather than hardcoding it | n8n's MCP Client Tool node against `https://mcp.factuarea.com`, which publishes the ERP operations as tools an agent can call — 141 of them on the date above, a number that grows with the platform | `backend/app/Mcp/Servers/FactuareaPublicMcpServer.php`; connecting is documented at <https://docs.factuarea.com/mcp/connect> |
+| Let an agent choose the operation rather than hardcoding it | n8n's MCP Client Tool node against `https://mcp.factuarea.com`, which publishes the ERP operations as tools an agent can call — 141 of them on the date above, a number that grows with the platform | `backend/app/Mcp/Servers/FactuareaPublicMcpServer.php`; connecting is documented at <https://docs.factuarea.com/mcp/connect> |
 
 An action node would wrap the first row in a form. A picker instead of a URL is
 worth something, and it is worth saying so rather than pretending otherwise — but
@@ -132,7 +161,7 @@ create, `sales_orders:transition` to confirm or cancel, and so on. Those are
 **not** among the four scopes the trigger needs, so a key made for the trigger
 alone will be refused, naming the missing permission.
 
-**With the MCP Client Tool node**, when an AI step should choose the operation:
+**With the MCP Client Tool node**, when an agent should choose the operation:
 point it at `https://mcp.factuarea.com`, authenticate with an API key or through
 OAuth, and the ERP operations arrive as tools the agent can call. The connection
 is documented at <https://docs.factuarea.com/mcp/connect>.

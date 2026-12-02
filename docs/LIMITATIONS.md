@@ -262,8 +262,8 @@ Two paths, both supported, both using the credential this package already ships:
   Send an `Idempotency-Key` header derived from something stable — the `id` of
   the event that started the workflow is stable across every retry of that
   event, while `delivery_id` is not — so a retried write is not performed twice.
-- **n8n's MCP Client Tool node** against `https://mcp.factuarea.com`, when an AI
-  step should choose the operation instead of the workflow hardcoding it.
+- **n8n's MCP Client Tool node** against `https://mcp.factuarea.com`, when an
+  agent should choose the operation instead of the workflow hardcoding it.
 
 The API key needs the scope of each operation it calls, and those are **not**
 among the four scopes the trigger needs. A key created for the trigger alone is
@@ -340,7 +340,7 @@ credential type to select.
 
 ### A4. The `account.*` list is fixed, with no catalogue route, and a test guards it
 
-**The fifteen `account.*` events in the picker are written down in the package,
+**The seventeen `account.*` events in the picker are written down in the package,
 not read from Factuarea.** The public `GET /v1/event-catalog` never lists them, by
 design, and no other route does. So the picker of Account mode offers the live
 public catalogue plus the list in
@@ -350,7 +350,9 @@ package that is not read live.
 Two consequences:
 
 - When Factuarea adds an `account.*` event, it does not appear in the picker until
-  a new version of this package lists it.
+  a new version of this package lists it. It has happened once: version 0.2.0
+  listed fifteen, the contract has since added `account.seats_updated` and
+  `account.offer_package_ended`, and version 0.3.0 is the first that offers them.
 - A selection that includes a name Factuarea does not know is refused at
   activation with **422 `invalid_param_value`**, a status the node cannot tell
   apart from other invalid values.

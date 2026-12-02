@@ -164,11 +164,22 @@ a stale list would offer events the API refuses.
 
 ### The ERP families are already in the picker
 
-Factuarea's ERP publishes eight families of events: sales orders
-(`sales_order.*`), purchase orders (`purchase_order.*`), goods receipts
-(`goods_receipt.*`), warehouses (`warehouse.*`), stock reservations
-(`stock_reservation.*`), stock transfers (`stock_transfer.*`), delivery-note
-fulfilment (`fulfilment.*`) and returns (`return.*`).
+Factuarea's ERP publishes 41 events in eight families:
+
+| Family | Events | Examples |
+| --- | --- | --- |
+| Sales orders (`sales_order.*`) | 11 | `sales_order.confirmed`, `sales_order.served`, `sales_order.email_failed` |
+| Purchase orders (`purchase_order.*`) | 8 | `purchase_order.sent`, `purchase_order.received`, `purchase_order.overdue` |
+| Goods receipts (`goods_receipt.*`) | 3 | `goods_receipt.posted` |
+| Warehouses (`warehouse.*`) | 3 | `warehouse.archived` |
+| Stock reservations (`stock_reservation.*`) | 3 | `stock_reservation.released` |
+| Stock transfers (`stock_transfer.*`) | 3 | `stock_transfer.dispatched`, `stock_transfer.received` |
+| Delivery-note fulfilment (`fulfilment.*`) | 5 | `fulfilment.in_transit`, `fulfilment.failed` |
+| Returns (`return.*`) | 5 | `return.requested`, `return.refunded` |
+
+The three events of store orders (`order.received`, `order.invoiced`,
+`order.refunded`) sit next to them. On 2 December 2026 the catalogue lists 215
+event types in all, every one of them `available`.
 
 **They appear in the picker with the version of this package you already have,
 and no update of it makes them appear.** That is worth stating plainly, because
@@ -182,11 +193,11 @@ the version number.
 An ERP event Factuarea has announced but cannot emit yet behaves like every other
 announced event: the catalogue returns it with a `status` of `coming_soon`, the
 picker leaves it out, and it starts being offered — again with no update here —
-once Factuarea begins emitting it. To see where each event stands, read the
-catalogue itself: `GET /v1/event-catalog` returns one entry per event with its
-`name`, `category`, `description` and `status`, and pressing **Test** on the
-credential exercises that same call. It is also documented at
-<https://docs.factuarea.com/guides/events>.
+once Factuarea begins emitting it. The catalogue announces none today. To see
+where each event stands, read the catalogue itself: `GET /v1/event-catalog`
+returns one entry per event with its `name`, `category`, `description` and
+`status`, and pressing **Test** on the credential exercises that same call. It
+is also documented at <https://docs.factuarea.com/guides/events>.
 
 Some ERP events do not come from a user's action but from a scheduled sweep that
 Factuarea runs. `purchase_order.overdue` is the example: it is emitted once for
@@ -237,7 +248,7 @@ in the example requests of Factuarea under **Developers**, for instance in the
 cURL example that lists the companies of your account.
 
 **The events.** In Account mode the **Events** picker offers the available events
-of the public catalogue, read live as in Company mode, plus the fifteen
+of the public catalogue, read live as in Company mode, plus the seventeen
 `account.*` events of the account itself:
 
 | Group | Events |
@@ -246,12 +257,14 @@ of the public catalogue, read live as in Company mode, plus the fifteen
 | Access between accounts | `account.access_granted`, `account.access_revoked`, `account.access_level_changed` |
 | Managed accounts | `account.managed_account_provisioned`, `account.managed_account_claimed`, `account.management_ended` |
 | Tax ids and imports | `account.nif_added`, `account.nif_transferred`, `account.nif_archived`, `account.import_completed` |
+| Seats and offers | `account.seats_updated` (the contracted seats of the account, or its pending seat reduction, changed), `account.offer_package_ended` (an offer package applied to the account ended) |
 
 An account webhook can subscribe to both kinds at once, so tax-id events such as
 `invoice.paid` and `account.*` events can start the same workflow. Company mode
 never offers an `account.*` event, because a company webhook refuses them. The
-fifteen names are a fixed list in the package, because no API route serves them;
-see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+seventeen names are a fixed list in the package, because no API route serves
+them; the last two, in the **Seats and offers** row, arrived with version 0.3.0.
+See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 **The relationship filter.** **Account Relationship** is `Own` (the tax ids of
 your account), `Managed` (the tax ids of the accounts your account manages) or
