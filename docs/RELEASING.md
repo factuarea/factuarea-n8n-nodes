@@ -102,7 +102,7 @@ development dependency avoided is surface that does not need maintaining.
 1. **Update the version and the changelog on a branch.**
 
    ```bash
-   npm version 0.2.0 --no-git-tag-version
+   npm version 0.3.0 --no-git-tag-version
    ```
 
    Add the matching entry to [CHANGELOG.md](../CHANGELOG.md).
@@ -118,8 +118,8 @@ development dependency avoided is surface that does not need maintaining.
 4. **Tag the merge commit and push the tag.**
 
    ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
+   git tag v0.3.0
+   git push origin v0.3.0
    ```
 
    The tag is `v` followed by the exact `version` in `package.json`. The workflow

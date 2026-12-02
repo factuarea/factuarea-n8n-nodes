@@ -4,56 +4,77 @@ All notable changes to `n8n-nodes-factuarea` are recorded here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased — not published
+## 0.3.0 — 2026-12-02 — the ERP surface and two new account events
 
-Documentation and gates only. **No new version of this package is released for
-the Factuarea ERP, and none is needed.** Factuarea's ERP adds eight families of
-events — sales orders, purchase orders, goods receipts, warehouses, stock
-reservations, stock transfers, delivery-note fulfilment and returns — and they
-reach the node's event picker through the live catalogue, which is read over the
-network every time the picker is opened. The published artefact already behaves
-correctly; republishing it would spend a release, and another pass through
-community verification, to change nothing a user can observe.
+Compatible release. A workflow saved with 0.2.0 reads, sends and emits exactly
+what it did before: the company routes, the account routes, the signature
+check, the deduplication and the shape of the emitted item do not change, and
+the package still declares one trigger node and one credential.
 
-Nothing under `src/` changed. That the node's source tree is untouched is the
-result this work demonstrates, not a detail of it: if a new family of events had
-required a code change here, the promise that the picker follows the catalogue
-without a release would have been false.
+**The ERP is not the reason for this version.** Factuarea's ERP adds 41 events
+in eight families — sales orders (11), purchase orders (8), goods receipts (3),
+warehouses (3), stock reservations (3), stock transfers (3), delivery-note
+fulfilment (5) and returns (5) — and they reach the node's event picker through
+the live catalogue, which is read over the network every time the picker is
+opened. The 0.2.0 you already have offers them; republishing the package would
+change nothing a user can observe on that side. On 2026-12-02 the catalogue
+lists 215 event types, every one of them `available`, and announces none.
+
+What does need a release is the one list of the package that is not read live:
+the fixed list of `account.*` events that Account mode adds to the catalogue.
+The contract gained two names after 0.2.0 listed fifteen.
 
 ### Added
 
+- `account.seats_updated` and `account.offer_package_ended` in the **Events**
+  picker of `Account` mode, so the picker offers the seventeen `account.*`
+  events of the final contract. The first says that the contracted seats of the
+  account, or its pending seat reduction, changed; the second, that an offer
+  package applied to the account ended. They are the only change to how the node
+  behaves; the rest of the diff under `src/` is wording that counts the events.
 - `docs/ACTION-NODE-DECISION.md`: the recorded decision not to publish an action
   node for the ERP operations, with the measurement behind it (those writes are
   already reachable from n8n's HTTP Request node with an `Idempotency-Key`, and
   from the MCP Client Tool node), the cost it avoids, the condition that would
-  reopen it, and a worked example of writing to Factuarea from a workflow.
+  reopen it, a worked example of writing to Factuarea from a workflow, and its
+  figures measured again against the final contract.
 - A fifth entry in `docs/LIMITATIONS.md`: this package does not write to
   Factuarea, and what to use instead.
 - A rule in `scripts/check-package-constraints.mjs` that fails when the packaged
   artefact carries a group of literal event names, naming the file and the line.
   A hardcoded list would offer events the API refuses to subscribe to and would
   tie the catalogue to the published version; the rule keeps that impossible
-  rather than merely discouraged.
+  rather than merely discouraged. The two new account names are listed in it as
+  exact exceptions, like the fifteen before them.
 - Tests that drive the real client over a doubled HTTP helper on a catalogue
   containing ERP events: an active one is offered, one the catalogue marks
   `coming_soon` is not, and neither needs a change under `src/`.
-- `test/loadEventOptionsErpFamilies.test.ts`: the purchase-order family, with
-  `purchase_order.overdue`, offered in full and in name order from a fixture
-  catalogue, and the same family without that event offered without it; the
-  README describes events that come from a scheduled sweep.
+- `test/loadEventOptionsErpFamilies.test.ts`: the purchase-order family offered
+  in full and in name order, and then the 41 events of the eight ERP families
+  with the 3 store-order events, family by family, from a fixture catalogue.
 - `test/loadEventOptionsErpInternalEvents.test.ts`: a fixture catalogue without
   the internal ERP events yields a picker without them, and one that lists them
-  yields a picker that offers them, so the guarantee is the catalogue's; the
-  README describes the wider moments and fields of the sales-order, delivery-note
-  and stock-transfer events.
+  yields a picker that offers them, so the guarantee is the catalogue's.
+- `test/loadEventOptionsPurchaseOrderOverdue.test.ts`: `purchase_order.overdue`,
+  which a scheduled sweep emits, follows the status the catalogue gives it.
 
 ### Changed
 
-- `README.md` names the ERP event families, states that they appear in the picker
-  without updating the package, explains what happens to an event that is
-  announced but not yet emitted and where to read the state of each one, and
-  confirms that none of it adds a scope: `events:read` is still all the picker
-  needs.
+- `test/vectors/account-event-types.json` is extracted again from the final API
+  document (sha256 `a98bde4ca6f0655ac5881f9001486aa22561a0770818997e9416f3a7a6430ee4`),
+  and `scripts/extract-account-event-types.mjs` expects seventeen names.
+- The picker tests name only events that exist in the final catalogue.
+  `quote.approved` and `contact.created` replace `quote.accepted` and
+  `client.created`, which the final catalogue does not list, and the
+  internal-events case no longer offers three names that were not events at all.
+- `README.md` lists the ERP families with their event counts and states that
+  they appear in the picker without updating the package, explains what happens
+  to an event that is announced but not yet emitted and where to read the state
+  of each one, adds the two account events, and confirms that none of it adds a
+  scope: `events:read` is still all the picker needs.
+- `docs/LIMITATIONS.md` counts seventeen account events and records that the
+  list falling behind the contract has already happened once.
+- `docs/MCP-REGISTRY.md` carries the tool count of the final catalogue, 893.
 
 ## 0.2.0 — 2026-10-17 — the company axis (BREAKING)
 
