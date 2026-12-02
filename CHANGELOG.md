@@ -4,18 +4,93 @@ All notable changes to `n8n-nodes-factuarea` are recorded here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.3.0 — 2026-12-02 — the ERP surface and two new account events
+
+Compatible release. A workflow saved with 0.2.0 reads, sends and emits exactly
+what it did before: the company routes, the account routes, the signature
+check, the deduplication and the shape of the emitted item do not change, and
+the package still declares one trigger node and one credential.
+
+**The ERP is not the reason for this version.** Factuarea's ERP adds 41 events
+in eight families — sales orders (11), purchase orders (8), goods receipts (3),
+warehouses (3), stock reservations (3), stock transfers (3), delivery-note
+fulfilment (5) and returns (5) — and they reach the node's event picker through
+the live catalogue, which is read over the network every time the picker is
+opened. The 0.2.0 you already have offers them; republishing the package would
+change nothing a user can observe on that side. On 2026-12-02 the catalogue
+lists 215 event types, every one of them `available`, and announces none.
+
+What does need a release is the one list of the package that is not read live:
+the fixed list of `account.*` events that Account mode adds to the catalogue.
+The contract gained two names after 0.2.0 listed fifteen.
+
+### Added
+
+- `account.seats_updated` and `account.offer_package_ended` in the **Events**
+  picker of `Account` mode, so the picker offers the seventeen `account.*`
+  events of the final contract. The first says that the contracted seats of the
+  account, or its pending seat reduction, changed; the second, that an offer
+  package applied to the account ended. They are the only change to how the node
+  behaves; the rest of the diff under `src/` is wording that counts the events.
+- `docs/ACTION-NODE-DECISION.md`: the recorded decision not to publish an action
+  node for the ERP operations, with the measurement behind it (those writes are
+  already reachable from n8n's HTTP Request node with an `Idempotency-Key`, and
+  from the MCP Client Tool node), the cost it avoids, the condition that would
+  reopen it, a worked example of writing to Factuarea from a workflow, and its
+  figures measured again against the final contract.
+- A fifth entry in `docs/LIMITATIONS.md`: this package does not write to
+  Factuarea, and what to use instead.
+- A rule in `scripts/check-package-constraints.mjs` that fails when the packaged
+  artefact carries a group of literal event names, naming the file and the line.
+  A hardcoded list would offer events the API refuses to subscribe to and would
+  tie the catalogue to the published version; the rule keeps that impossible
+  rather than merely discouraged. The two new account names are listed in it as
+  exact exceptions, like the fifteen before them.
+- Tests that drive the real client over a doubled HTTP helper on a catalogue
+  containing ERP events: an active one is offered, one the catalogue marks
+  `coming_soon` is not, and neither needs a change under `src/`.
+- `test/loadEventOptionsErpFamilies.test.ts`: the purchase-order family offered
+  in full and in name order, and then the 41 events of the eight ERP families
+  with the 3 store-order events, family by family, from a fixture catalogue.
+- `test/loadEventOptionsErpInternalEvents.test.ts`: a fixture catalogue without
+  the internal ERP events yields a picker without them, and one that lists them
+  yields a picker that offers them, so the guarantee is the catalogue's.
+- `test/loadEventOptionsPurchaseOrderOverdue.test.ts`: `purchase_order.overdue`,
+  which a scheduled sweep emits, follows the status the catalogue gives it.
+
+### Changed
+
+- `test/vectors/account-event-types.json` is extracted again from the final API
+  document (sha256 `a98bde4ca6f0655ac5881f9001486aa22561a0770818997e9416f3a7a6430ee4`),
+  and `scripts/extract-account-event-types.mjs` expects seventeen names.
+- The picker tests name only events that exist in the final catalogue.
+  `quote.approved` and `contact.created` replace `quote.accepted` and
+  `client.created`, which the final catalogue does not list, and the
+  internal-events case no longer offers three names that were not events at all.
+- `README.md` lists the ERP families with their event counts and states that
+  they appear in the picker without updating the package, explains what happens
+  to an event that is announced but not yet emitted and where to read the state
+  of each one, adds the two account events, and confirms that none of it adds a
+  scope: `events:read` is still all the picker needs.
+- `docs/LIMITATIONS.md` counts seventeen account events and records that the
+  list falling behind the contract has already happened once.
+- `docs/MCP-REGISTRY.md` carries the tool count of the final catalogue, 893.
+
 ## 0.2.0 — 2026-10-17 — the company axis (BREAKING)
 
 **Every webhook route of the Factuarea public API now carries the company in its
-path, so this node no longer works against the published API until it is
-released.** The routes this package used —
+path, so the 0.1.x versions of this node no longer work against the published
+API; this release is the one that does.** The routes this package used —
 `/v1/webhook_endpoints` and `/v1/webhook_endpoints/{id}` — answer `404`: the
 resource moved under `companies/{company}` and its name is now spelled with a
 hyphen. Factuarea used to resolve the company from the API key on its own, and
 it no longer does, which is why the node has to be told which one to work on.
 
-This entry describes work on a branch. Nothing is published yet, and the
-publication step is described in `docs/PULL-REQUEST-COMPANY-AXIS.md`.
+Published as 0.2.0 from the tag `v0.2.0`, which sits on `3f48ae2`, the merge
+commit of pull request #5 into `main` (2026-10-17). The company axis (`c6b9d94`)
+and account mode (`8b9ae38`) went out together in that one release; `main` was at
+0.1.2 before it. The review note of the company axis is
+`docs/PULL-REQUEST-COMPANY-AXIS.md`.
 
 ### Changed
 
@@ -45,10 +120,8 @@ to `Company`, and a workflow saved before it existed has no value for it and
 behaves exactly as before. Nothing about a company-mode workflow changes, and
 the package still declares one trigger node and one credential.
 
-Target version: **0.2.0**, the same release as the company axis above
-(`origin/main` is `0.1.2`). **Nothing has been published**: this entry describes
-work on a branch, and the publication step, which is the owner's, is described in
-`docs/PULL-REQUEST-ACCOUNT-MODE.md`.
+Released as **0.2.0**, the same release as the company axis above. Its review
+note is `docs/PULL-REQUEST-ACCOUNT-MODE.md`.
 
 - **Listen On**, with `Company` (default) and `Account`. In `Account` mode the
   lifecycle registers, checks and removes an account webhook on

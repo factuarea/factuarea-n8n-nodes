@@ -1,11 +1,11 @@
 /**
- * The fifteen account events a trigger in account mode can subscribe to.
+ * The seventeen account events a trigger in account mode can subscribe to.
  *
  * ## Why this list is written down here, and the only one in the package
  *
  * Every other event name the picker offers is read LIVE from the public
  * catalogue (`GET {baseUrl}/event-catalog`), and `loadEventOptions.ts` explains
- * why a hand-written list is prohibited there. These fifteen are the exception
+ * why a hand-written list is prohibited there. These seventeen are the exception
  * because no route serves them: the account events are disjoint from the public
  * catalogue (the backend asserts that the two sets do not intersect), so the
  * catalogue request never returns an `account.*` name and there is nothing to
@@ -42,7 +42,9 @@ export const ACCOUNT_EVENT_CATALOG = [
 	'account.nif_transferred',
 	'account.nif_archived',
 	'account.import_completed',
+	'account.seats_updated',
+	'account.offer_package_ended',
 ] as const;
 
-/** One of the fifteen account event names. */
+/** One of the seventeen account event names. */
 export type AccountEventType = (typeof ACCOUNT_EVENT_CATALOG)[number];

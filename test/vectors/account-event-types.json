@@ -1,9 +1,9 @@
 {
 	"$meta": {
-		"description": "The fifteen account.* event types, extracted from components.schemas.AccountEventType.enum of the frozen public API document. Do not edit by hand: regenerate with the extraction command.",
+		"description": "The seventeen account.* event types, extracted from components.schemas.AccountEventType.enum of the frozen public API document. Do not edit by hand: regenerate with the extraction command.",
 		"source": "the frozen Factuarea public API OpenAPI document (openapi-public.json)",
-		"source_sha256": "fcf93063ad922ca774e78e3d22f2e7b45a711a387fe1a5e72add5ff6c9685848",
-		"source_canonical_digest": "bae0a33a8c42f4983b06cccf68ff2983a1f81d51a44b46547561e3e261cfef9e",
+		"source_sha256": "a98bde4ca6f0655ac5881f9001486aa22561a0770818997e9416f3a7a6430ee4",
+		"source_canonical_digest": "48bc6beea682ea62900693aa13aef0569ab5e9e359d6642854ae39b741ed6c37",
 		"schema_path": "components.schemas.AccountEventType.enum",
 		"extraction_command": "node scripts/extract-account-event-types.mjs <path-to-openapi.json>"
 	},
@@ -22,6 +22,8 @@
 		"account.nif_added",
 		"account.nif_transferred",
 		"account.nif_archived",
-		"account.import_completed"
+		"account.import_completed",
+		"account.seats_updated",
+		"account.offer_package_ended"
 	]
 }

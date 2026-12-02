@@ -20,6 +20,13 @@ To call the Factuarea API from a workflow, use n8n's HTTP Request node against
 the [public API](https://docs.factuarea.com), or the MCP Client Tool node
 against `https://mcp.factuarea.com`.
 
+There is no action node for Factuarea's ERP operations — creating a sales order,
+confirming it, posting a goods receipt — and that is a recorded decision rather
+than an omission. [docs/ACTION-NODE-DECISION.md](docs/ACTION-NODE-DECISION.md)
+holds the reason it was taken, the date, what would reopen it, and a worked
+example of writing to Factuarea from a workflow with the credential this package
+already ships.
+
 ---
 
 ## Before you install: Factuarea must be able to reach your n8n
@@ -46,7 +53,7 @@ Your options:
 
 There is no setting in this node, and no configuration in Factuarea, that lifts
 this restriction. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the full
-measurement and for the other three limitations you should know about before you
+measurement and for the other four limitations you should know about before you
 build on this node, and for the five that apply only to Account mode.
 
 ---
@@ -155,6 +162,62 @@ If the catalogue cannot be read, the field stays empty and the node reports that
 the list could not be loaded. It does not fall back to a built-in list, because
 a stale list would offer events the API refuses.
 
+### The ERP families are already in the picker
+
+Factuarea's ERP publishes 41 events in eight families:
+
+| Family | Events | Examples |
+| --- | --- | --- |
+| Sales orders (`sales_order.*`) | 11 | `sales_order.confirmed`, `sales_order.served`, `sales_order.email_failed` |
+| Purchase orders (`purchase_order.*`) | 8 | `purchase_order.sent`, `purchase_order.received`, `purchase_order.overdue` |
+| Goods receipts (`goods_receipt.*`) | 3 | `goods_receipt.posted` |
+| Warehouses (`warehouse.*`) | 3 | `warehouse.archived` |
+| Stock reservations (`stock_reservation.*`) | 3 | `stock_reservation.released` |
+| Stock transfers (`stock_transfer.*`) | 3 | `stock_transfer.dispatched`, `stock_transfer.received` |
+| Delivery-note fulfilment (`fulfilment.*`) | 5 | `fulfilment.in_transit`, `fulfilment.failed` |
+| Returns (`return.*`) | 5 | `return.requested`, `return.refunded` |
+
+The three events of store orders (`order.received`, `order.invoiced`,
+`order.refunded`) sit next to them. On 2 December 2026 the catalogue lists 215
+event types in all, every one of them `available`.
+
+**They appear in the picker with the version of this package you already have,
+and no update of it makes them appear.** That is worth stating plainly, because
+the assumption usually runs the other way. The picker reads the catalogue over
+the network each time you open it, so a family Factuarea publishes after this
+package was released arrives on its own. If you are waiting for a release that
+adds ERP events, there is nothing to wait for and nothing to ask for: opening an
+issue requesting one would be asking for a version whose only content would be
+the version number.
+
+An ERP event Factuarea has announced but cannot emit yet behaves like every other
+announced event: the catalogue returns it with a `status` of `coming_soon`, the
+picker leaves it out, and it starts being offered — again with no update here —
+once Factuarea begins emitting it. The catalogue announces none today. To see
+where each event stands, read the catalogue itself: `GET /v1/event-catalog`
+returns one entry per event with its `name`, `category`, `description` and
+`status`, and pressing **Test** on the credential exercises that same call. It
+is also documented at <https://docs.factuarea.com/guides/events>.
+
+Some ERP events do not come from a user's action but from a scheduled sweep that
+Factuarea runs. `purchase_order.overdue` is the example: it is emitted once for
+each expected delivery date of a purchase order that has passed, and it can be
+emitted again if that date changes. Events like this reach the picker the same
+way as the rest, with no update of this package.
+
+The public events for sales orders, delivery notes and stock transfers can be
+emitted at more moments and with more fields than before (a received return, an
+invoice created from a delivery note, a transfer with its locations and its
+labelled status). They reach the picker the same way, with no update of this
+package.
+
+None of this adds a permission to the node. The picker needs `events:read` and
+nothing more, whichever family it lists, because the catalogue is one global
+endpoint rather than one endpoint per resource: the four scopes in the table
+above are still the four. Calling an ERP **write** from a workflow does need its
+own scope on the key — see
+[docs/ACTION-NODE-DECISION.md](docs/ACTION-NODE-DECISION.md).
+
 The selection is sent to Factuarea **when the workflow is activated**. Changing
 it later takes effect on the next activation: the destination is created once,
 with the events chosen at that moment.
@@ -185,7 +248,7 @@ in the example requests of Factuarea under **Developers**, for instance in the
 cURL example that lists the companies of your account.
 
 **The events.** In Account mode the **Events** picker offers the available events
-of the public catalogue, read live as in Company mode, plus the fifteen
+of the public catalogue, read live as in Company mode, plus the seventeen
 `account.*` events of the account itself:
 
 | Group | Events |
@@ -194,12 +257,14 @@ of the public catalogue, read live as in Company mode, plus the fifteen
 | Access between accounts | `account.access_granted`, `account.access_revoked`, `account.access_level_changed` |
 | Managed accounts | `account.managed_account_provisioned`, `account.managed_account_claimed`, `account.management_ended` |
 | Tax ids and imports | `account.nif_added`, `account.nif_transferred`, `account.nif_archived`, `account.import_completed` |
+| Seats and offers | `account.seats_updated` (the contracted seats of the account, or its pending seat reduction, changed), `account.offer_package_ended` (an offer package applied to the account ended) |
 
 An account webhook can subscribe to both kinds at once, so tax-id events such as
 `invoice.paid` and `account.*` events can start the same workflow. Company mode
 never offers an `account.*` event, because a company webhook refuses them. The
-fifteen names are a fixed list in the package, because no API route serves them;
-see [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+seventeen names are a fixed list in the package, because no API route serves
+them; the last two, in the **Seats and offers** row, arrived with version 0.3.0.
+See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 **The relationship filter.** **Account Relationship** is `Own` (the tax ids of
 your account), `Managed` (the tax ids of the accounts your account manages) or
@@ -356,11 +421,12 @@ The same procedure is documented by Factuarea at
 
 | Document | Contents |
 | --- | --- |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | The four measured limitations of this node, the five that belong to Account mode, and what to do about each. |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | The five measured limitations of this node, the five that belong to Account mode, and what to do about each. |
 | [docs/SIGNATURE-VERIFICATION.md](docs/SIGNATURE-VERIFICATION.md) | The delivery signature, reimplementable without this package. |
 | [docs/RELEASING.md](docs/RELEASING.md) | How a version of this package is published, including the manual npm step. |
 | [docs/ENGLISH-ONLY.md](docs/ENGLISH-ONLY.md) | Why this repository is written in English while the rest of Factuarea is not. |
 | [docs/MCP-REGISTRY.md](docs/MCP-REGISTRY.md) | The decision on listing the Factuarea MCP server in n8n's MCP servers registry. |
+| [docs/ACTION-NODE-DECISION.md](docs/ACTION-NODE-DECISION.md) | Why this package publishes no action node for the ERP, and how to write to Factuarea from a workflow instead. |
 | [docs/PULL-REQUEST-COMPANY-AXIS.md](docs/PULL-REQUEST-COMPANY-AXIS.md) | The review and release note for the company-axis change: what it breaks, what to check, and the publication step, which is not performed here. |
 | [docs/PULL-REQUEST-ACCOUNT-MODE.md](docs/PULL-REQUEST-ACCOUNT-MODE.md) | The review and release note for Account mode: what it adds, what to check, and the publication step, which is not performed here. |
 | [CHANGELOG.md](CHANGELOG.md) | What each version contains. |

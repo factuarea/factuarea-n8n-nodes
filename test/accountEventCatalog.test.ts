@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import { ACCOUNT_EVENT_CATALOG } from '../src/nodes/FactuareaTrigger/accountEventCatalog';
 
 /**
- * Shape of `test/vectors/account-event-types.json`: the fifteen names extracted
+ * Shape of `test/vectors/account-event-types.json`: the seventeen names extracted
  * from `components.schemas.AccountEventType.enum` of the frozen public API
  * document, with the document's digest and the extraction command in `$meta`.
  */
@@ -62,8 +62,8 @@ describe('accountEventCatalog — the fixed list follows the contract', () => {
 		assert.equal(new Set(ACCOUNT_EVENT_CATALOG).size, ACCOUNT_EVENT_CATALOG.length);
 	});
 
-	it('lists fifteen names, every one in the account namespace', () => {
-		assert.equal(ACCOUNT_EVENT_CATALOG.length, 15);
+	it('lists seventeen names, every one in the account namespace', () => {
+		assert.equal(ACCOUNT_EVENT_CATALOG.length, 17);
 
 		for (const name of ACCOUNT_EVENT_CATALOG) {
 			assert.match(name, /^account\.[a-z_]+$/, name);

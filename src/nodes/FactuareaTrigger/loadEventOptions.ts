@@ -52,7 +52,7 @@
  *
  * ## Account mode adds the fixed account list, and ONLY in account mode
  *
- * The fifteen `account.*` events are served by no route, so in account mode the
+ * The seventeen `account.*` events are served by no route, so in account mode the
  * options are the public catalogue (read from the same root route, with no
  * account in it either) united with `ACCOUNT_EVENT_CATALOG`. In company mode
  * nothing is added: a company endpoint rejects those names. The mode is read

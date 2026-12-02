@@ -53,7 +53,7 @@ than trusted.
 | Transport | Streamable HTTP. JSON-RPC 2.0 over `POST`; `GET` opens the server-to-client stream; `DELETE` ends a session. No stdio transport is offered publicly. | Live route table: `GET|HEAD mcp`, `POST mcp`, `DELETE mcp` |
 | Protocol revision | `2026-07-28`, the single revision the server admits | `backend/config/mcp.php` (`protocol_versions`) |
 | Authentication | Two accepted credentials, see below | `backend/routes/ai.php` |
-| Tool count | Count `FactuareaPublicMcpServer::$tools` **at submission time** and submit that number. A figure frozen in this table is wrong within weeks, because the list grows with every bounded context that publishes a tool — and unlike every other row here, this one cannot be re-derived from the value itself: a stale number reads exactly like a current one. | `backend/app/Mcp/Servers/FactuareaPublicMcpServer.php` |
+| Tool count | Count `FactuareaPublicMcpServer::$tools` **at submission time** and submit that number. A figure frozen in this table is wrong within weeks, because the list grows with every bounded context that publishes a tool — and unlike every other row here, this one cannot be re-derived from the value itself: a stale number reads exactly like a current one. It was 893 on 2026-12-02, counted as the tools offered to a holder of the enterprise plan with every scope (`mcp.tools_total` in the `stats.json` of the API reference). | `backend/app/Mcp/Servers/FactuareaPublicMcpServer.php` |
 | Prompts | none published at the time of writing | — |
 | Documentation | <https://docs.factuarea.com/mcp/connect> | — |
 | Tool catalogue | <https://docs.factuarea.com/mcp/tools> | — |
@@ -131,7 +131,7 @@ Auth:            OAuth 2.1 with dynamic client registration (RFC 7591),
                  and /.well-known/oauth-protected-resource (RFC 9728);
                  alternatively an API key as Authorization: Bearer fact_live_...
                  or fact_test_... for sandbox
-Tools:           436 public tools
+Tools:           893 public tools
 Category:        Invoicing, accounting, finance (Spain), e-invoicing, VeriFactu
 Docs:            https://docs.factuarea.com/mcp/connect
 Tool catalogue:  https://docs.factuarea.com/mcp/tools
