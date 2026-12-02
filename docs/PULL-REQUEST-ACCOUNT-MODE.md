@@ -35,7 +35,8 @@ Account mode, activating the workflow registers an account webhook on
 - **Credential:** an optional **Default Account ID**, typed by the integrator and
   read only by Account mode.
 - **Events:** in Account mode the picker joins the live public catalogue with the
-  fifteen `account.*` events, a fixed list in
+  seventeen `account.*` events (the last two, `account.seats_updated` and
+  `account.offer_package_ended`, arrived with 0.3.0), a fixed list in
   `src/nodes/FactuareaTrigger/accountEventCatalog.ts` that a test compares with
   `test/vectors/account-event-types.json`.
 - **Item:** `account`, `account_relationship` and `company_id` arrive with the
@@ -73,7 +74,7 @@ The breaking part of this branch is the company axis, described in
    parameters its `displayOptions` hide. On an account route, only a `404`
    `webhook_endpoint_not_found` counts as removed; a `404` `account_not_found`
    throws and keeps the stored endpoint.
-4. The fifteen `account.*` names equal the vector extracted from the frozen API
+4. The seventeen `account.*` names equal the vector extracted from the frozen API
    document, and Company mode offers none of them.
 5. The Company ID Filter answers `200` without emitting for another `company_id`,
    emits when the event has none, and runs after the signature check.

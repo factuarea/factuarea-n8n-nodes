@@ -25,12 +25,14 @@ returns. It is recorded in the Factuarea monorepo as the change
 
 ## Re-measured on 2026-12-02, with the ERP contract final
 
-The public API document that carries the ERP is now final: it lists 969
-operations in 774 paths, and its reference is published at
-<https://docs.factuarea.com> with the Factuarea release of that date. That is
-the observable signal condition 1 below asks for. **The decision stands**,
-because condition 2 is not met by anything recorded here: it needs an issue that
-names a workflow the two paths below cannot build, and this record has none.
+The public API document that carries the ERP is final as of this date: it lists
+969 operations in 774 paths, and it is the document the API reference at
+<https://docs.factuarea.com> is built from. Condition 1 below asks for the
+contract to have stopped moving and for that reference to be published; the
+first part holds on this date, and the second follows from it with no further
+change to the contract. **The decision stands**, because condition 2 is not met
+by anything recorded here: it needs an issue that names a workflow the two paths
+below cannot build, and this record has none.
 Version 0.3.0 of this package is released for two new `account.*` events, not
 for the ERP.
 
@@ -48,9 +50,9 @@ same date:
   returns domains (40, 54, 48, 21 and 16), out of the 893 the server publishes
   to a holder of the enterprise plan with every scope.
 
-The remark under "And doing all of it twice" that the ERP reference is not yet
-published describes 2026-09-17 and no longer holds. Everything else in this
-record is as it was written on that date.
+The remark under "And doing all of it twice" that the contract is still settling,
+with its reference not yet published, describes 2026-09-17: the contract has
+since settled. Everything else in this record is as it was written on that date.
 
 ## What an action node would be, and what this package publishes instead
 

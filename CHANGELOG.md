@@ -79,15 +79,18 @@ The contract gained two names after 0.2.0 listed fifteen.
 ## 0.2.0 — 2026-10-17 — the company axis (BREAKING)
 
 **Every webhook route of the Factuarea public API now carries the company in its
-path, so this node no longer works against the published API until it is
-released.** The routes this package used —
+path, so the 0.1.x versions of this node no longer work against the published
+API; this release is the one that does.** The routes this package used —
 `/v1/webhook_endpoints` and `/v1/webhook_endpoints/{id}` — answer `404`: the
 resource moved under `companies/{company}` and its name is now spelled with a
 hyphen. Factuarea used to resolve the company from the API key on its own, and
 it no longer does, which is why the node has to be told which one to work on.
 
-This entry describes work on a branch. Nothing is published yet, and the
-publication step is described in `docs/PULL-REQUEST-COMPANY-AXIS.md`.
+Published as 0.2.0 from the tag `v0.2.0`, which sits on `3f48ae2`, the merge
+commit of pull request #5 into `main` (2026-10-17). The company axis (`c6b9d94`)
+and account mode (`8b9ae38`) went out together in that one release; `main` was at
+0.1.2 before it. The review note of the company axis is
+`docs/PULL-REQUEST-COMPANY-AXIS.md`.
 
 ### Changed
 
@@ -117,10 +120,8 @@ to `Company`, and a workflow saved before it existed has no value for it and
 behaves exactly as before. Nothing about a company-mode workflow changes, and
 the package still declares one trigger node and one credential.
 
-Target version: **0.2.0**, the same release as the company axis above
-(`origin/main` is `0.1.2`). **Nothing has been published**: this entry describes
-work on a branch, and the publication step, which is the owner's, is described in
-`docs/PULL-REQUEST-ACCOUNT-MODE.md`.
+Released as **0.2.0**, the same release as the company axis above. Its review
+note is `docs/PULL-REQUEST-ACCOUNT-MODE.md`.
 
 - **Listen On**, with `Company` (default) and `Account`. In `Account` mode the
   lifecycle registers, checks and removes an account webhook on
