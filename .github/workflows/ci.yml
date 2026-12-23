@@ -31,10 +31,10 @@ jobs:
       matrix:
         # 22 is the floor `engines` declares (">=22.0.0") and the version the
         # release workflow publishes from; 24 is current. Node 20 left the matrix
-        # on 2026-09-04: `n8n-workflow` 2.x depends on `@n8n/expression-runtime`,
-        # which loads `isolated-vm` eagerly, and `isolated-vm` 6.x only builds on
-        # Node 22+ (no prebuilt binary, `npm ci` fails compiling it). n8n 2.x
-        # itself requires Node 24, so no supported host runs this node on 20.
+        # on 2026-09-04: n8n 2.x itself requires Node 24, so no supported host runs
+        # this node on 20. The `isolated-vm` that `n8n-workflow` brings in declares
+        # Node 24: on 22 the install prints an engine notice, and nothing this
+        # package builds or tests needs its native binary.
         #
         # Both ENDS of this range are load-bearing for the `test` script, and
         # the measured table in src/contract.ts shows why the `test` script is a
@@ -49,7 +49,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci
+      # Dependency install scripts do not run. None is needed: `isolated-vm`, the only
+      # dependency that declares one, ships its prebuilt binary inside the package.
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm test
 
@@ -62,7 +64,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
 
       # `lint:package` audits the tarball npm would publish, and it packs with
       # `--ignore-scripts` on purpose, so nothing builds `dist/` on its behalf.
@@ -77,16 +79,13 @@ jobs:
         run: npm run lint:package
 
       - name: Official n8n community-package analyser
-        # WHY THIS IS NOT PINNED TO A VERSION, AND MUST NOT BE.
+        # THE ANALYSER RUNS AT AN EXACT VERSION.
         #
-        # `npm run scan` calls `npx --yes @n8n/scan-community-package`, which
-        # resolves the analyser at whatever version is current. Pinning it would
-        # buy a reproducible green that can be lying the day n8n hardens a
-        # requirement. We would rather this job go red the day the rule changes
-        # — which is when we want to know — than the day we try to publish, when
-        # the version is already cut. The cost is accepted and known: an
-        # occasional red that our own change did not cause. Do NOT "fix" that
-        # red by pinning the analyser.
+        # `npm run scan` calls `npx --yes @n8n/scan-community-package@<version>`.
+        # The tool is downloaded when it runs, so the version is written down and
+        # changes only through a reviewed commit. n8n hardens its rules in new
+        # releases of the analyser: before cutting a release, move the pin to the
+        # newest version that is at least 7 days old (docs/RELEASING.md).
         #
         # WHAT IT MEASURES, WHICH IS NOT THIS DIFF.
         #
@@ -109,6 +108,9 @@ jobs:
         # measure. "Nothing to measure" is not "clean", so it is said out loud
         # rather than passed over in silence, and any OTHER failure to reach npm
         # fails the job instead of being mistaken for it.
+        env:
+          # `npm run scan` installs the analyser with `npx`: no install scripts there either.
+          npm_config_ignore_scripts: "true"
         run: |
           if published=$(npm view n8n-nodes-factuarea version 2>&1); then
             echo "Version currently on npm: $published"

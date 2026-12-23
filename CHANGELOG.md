@@ -4,6 +4,19 @@ All notable changes to `n8n-nodes-factuarea` are recorded here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.4.0 — the Base URL is an encrypted address
+
+### Changed
+
+- The **Base URL** of the credential must start with `https://`. Plain `http://`
+  is accepted only for `localhost` and other loopback addresses, so that a local
+  environment keeps working. With any other address the node, the connection test
+  and any other node borrowing this credential report it and send nothing. The
+  default, `https://api.factuarea.com/v1`, needs no change.
+- The release publishes from a job that runs only this repository and its
+  lockfile, without dependency install scripts. The official n8n analyser runs
+  afterwards, in a job of its own and at a fixed version.
+
 ## 0.3.0 — 2026-12-02 — the ERP surface and two new account events
 
 Compatible release. A workflow saved with 0.2.0 reads, sends and emits exactly

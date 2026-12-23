@@ -82,7 +82,11 @@ import { createFactuareaApiClient } from '../../client/factuareaApiClient';
 import { LISTEN_ON_DEFAULT, PARAMETER_LISTEN_ON } from '../../client/types';
 import type { FactuareaHttpRequester, ListenOn } from '../../client/types';
 import { DEFAULT_API_BASE_URL } from '../../contract';
-import { ERROR_EVENT_CATALOG_UNAVAILABLE, ERROR_INSUFFICIENT_SCOPE } from '../../errors';
+import {
+	ERROR_BASE_URL_NOT_SECURE,
+	ERROR_EVENT_CATALOG_UNAVAILABLE,
+	ERROR_INSUFFICIENT_SCOPE,
+} from '../../errors';
 import { ACCOUNT_EVENT_CATALOG } from './accountEventCatalog';
 
 /**
@@ -151,12 +155,13 @@ function requesterOf(context: ILoadOptionsFunctions): FactuareaHttpRequester {
 /**
  * The message the user reads when the picker could not be filled.
  *
- * One failure is let through unchanged, and only one: a missing scope. The
- * client raises `ERROR_INSUFFICIENT_SCOPE` for a 403, and that message names the
- * exact remedy — grant the key `events:read` in Factuarea. Collapsing it into
- * "the catalogue could not be loaded" would send the user to check connectivity
- * and credential validity, neither of which is wrong here, and neither of which
- * fixes it.
+ * Two failures are let through unchanged, because each message names its own
+ * remedy: a base URL that would send the key unencrypted, and a missing scope.
+ * For the scope, the client raises `ERROR_INSUFFICIENT_SCOPE` for a 403, and
+ * that message names the exact remedy — grant the key `events:read` in
+ * Factuarea. Collapsing it into "the catalogue could not be loaded" would send
+ * the user to check connectivity and credential validity, neither of which is
+ * wrong here, and neither of which fixes it.
  *
  * Everything else becomes `ERROR_EVENT_CATALOG_UNAVAILABLE`: a transport
  * failure, an unreadable body, an unknown status, a credential without a usable
@@ -167,7 +172,10 @@ function requesterOf(context: ILoadOptionsFunctions): FactuareaHttpRequester {
  * spells out what may never appear in a message.
  */
 function catalogueFailure(error: unknown): Error {
-	if (error instanceof Error && error.message === ERROR_INSUFFICIENT_SCOPE) {
+	if (
+		error instanceof Error &&
+		(error.message === ERROR_INSUFFICIENT_SCOPE || error.message === ERROR_BASE_URL_NOT_SECURE)
+	) {
 		return error;
 	}
 
