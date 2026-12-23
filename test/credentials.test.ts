@@ -124,17 +124,16 @@ describe('FactuareaApi credential', () => {
 		assert.doesNotMatch(String(credential.test.request.url), /accounts/);
 	});
 
-	it('authenticates every request with a bearer header built from the key', () => {
-		const credential = new FactuareaApi();
+	it('authenticates every request with a bearer header built from the key', async () => {
+		const { authenticate } = new FactuareaApi();
+		assert.equal(typeof authenticate, 'function');
 
-		assert.deepEqual(credential.authenticate, {
-			type: 'generic',
-			properties: {
-				headers: {
-					Authorization: '=Bearer {{$credentials.apiKey}}',
-				},
-			},
-		});
+		const signed = await (authenticate as Exclude<typeof authenticate, { type: 'generic' }>)(
+			{ apiKey: 'fk_live_thisisnotarealkey', baseUrl: DEFAULT_API_BASE_URL },
+			{ url: `${DEFAULT_API_BASE_URL}/event-catalog` },
+		);
+
+		assert.deepEqual(signed.headers, { Authorization: 'Bearer fk_live_thisisnotarealkey' });
 	});
 
 	it('tests the credential against the read-only event catalogue', () => {

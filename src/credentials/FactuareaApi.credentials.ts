@@ -1,10 +1,13 @@
 import type {
-	IAuthenticateGeneric,
+	IAuthenticate,
+	ICredentialDataDecryptedObject,
 	ICredentialTestRequest,
 	ICredentialType,
+	IHttpRequestOptions,
 	INodeProperties,
 } from 'n8n-workflow';
 
+import { assertSecureUrl } from '../client/secureUrl';
 import { CREDENTIAL_FIELD_ACCOUNT_ID, CREDENTIAL_FIELD_COMPANY_ID } from '../client/types';
 import { DEFAULT_API_BASE_URL } from '../contract';
 
@@ -111,7 +114,7 @@ export class FactuareaApi implements ICredentialType {
 			default: DEFAULT_API_BASE_URL,
 			required: true,
 			description:
-				'Root of the Factuarea public API, including the version segment and nothing after it. Leave the default unless the key belongs to a different Factuarea environment. Do not add a company here: the event catalogue and the credential test hang from this same root with no prefix, so a base URL carrying a company breaks both. The company belongs in the field below, or in the Company ID field of the node.',
+				'Root of the Factuarea public API, including the version segment and nothing after it. It must start with https:// (plain http:// is accepted only for localhost). Leave the default unless the key belongs to a different Factuarea environment. Do not add a company here: the event catalogue and the credential test hang from this same root with no prefix, so a base URL carrying a company breaks both. The company belongs in the field below, or in the Company ID field of the node.',
 		},
 		{
 			displayName: 'Default Company ID',
@@ -139,14 +142,36 @@ export class FactuareaApi implements ICredentialType {
 	 * The API accepts `Authorization: Bearer <key>` with precedence over the
 	 * `X-API-Key` header, and the bearer form is what `src/client/types.ts`
 	 * freezes for the client.
+	 *
+	 * A function rather than the declarative form so that the key is only added
+	 * towards an encrypted address. It checks the base URL of the credential and
+	 * the address of the request itself, which another node borrowing this
+	 * credential chooses.
 	 */
-	authenticate: IAuthenticateGeneric = {
-		type: 'generic',
-		properties: {
+	authenticate: IAuthenticate = async (
+		credentials: ICredentialDataDecryptedObject,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> => {
+		const baseUrl = String(credentials['baseUrl'] ?? '').trim();
+
+		assertSecureUrl(baseUrl === '' ? DEFAULT_API_BASE_URL : baseUrl);
+
+		// `uri` is the spelling of the older request helper some nodes still use.
+		const request = requestOptions as IHttpRequestOptions & { uri?: string };
+		const address = request.url ?? request.uri ?? '';
+		const target = /^[a-z][a-z0-9+.-]*:/i.test(address) ? address : (request.baseURL ?? '');
+
+		if (target !== '') {
+			assertSecureUrl(target);
+		}
+
+		return {
+			...requestOptions,
 			headers: {
-				Authorization: '=Bearer {{$credentials.apiKey}}',
+				...requestOptions.headers,
+				Authorization: `Bearer ${String(credentials['apiKey'] ?? '')}`,
 			},
-		},
+		};
 	};
 
 	/**

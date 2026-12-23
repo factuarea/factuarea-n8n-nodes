@@ -33,12 +33,19 @@ concurrency:
 
 permissions:
   contents: read # nothing here writes to the repository
-  id-token: write # OIDC token for npm Trusted Publishing + provenance attestation
 
 jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    # Only this job can publish, so only code from this repository and its
+    # lockfile runs in it. The official analyser is downloaded when it runs: it
+    # has its own job below, without the publishing token.
+    permissions:
+      contents: read
+      id-token: write # OIDC token for npm Trusted Publishing + provenance attestation
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
@@ -69,12 +76,15 @@ jobs:
           echo "version=${manifest}" >> "$GITHUB_OUTPUT"
 
       # Trusted Publishing (OIDC) requires npm >= 11.5.1. actions/setup-node
-      # ships an older npm, so install a known-good version explicitly. Same
-      # step, same reason, as the Factuarea TypeScript SDK.
+      # ships an older npm, so install an exact version, published at least 7
+      # days before it was pinned here. Same step, same reason, as the Factuarea
+      # TypeScript SDK.
       - name: Ensure npm supports Trusted Publishing (OIDC)
-        run: npm install -g npm@^11.5.1
+        run: npm install -g --ignore-scripts npm@11.21.3
 
-      - run: npm ci
+      # Dependency install scripts do not run in the job that publishes, and
+      # none is needed to build or test.
+      - run: npm ci --ignore-scripts
 
       - run: npm run build
 
@@ -88,30 +98,6 @@ jobs:
       # This is the gate that inspects the artefact this run is about to ship.
       - name: Package constraints gate
         run: npm run lint:package
-
-      - name: Official n8n analyser, against the version currently on npm
-        id: scan_before
-        continue-on-error: true
-        # The three gates run before publishing, and this is the honest form of
-        # that for this one. The official analyser resolves the package FROM THE
-        # npm REGISTRY, so before publishing it can only judge the PREVIOUS
-        # release — never the artefact about to be shipped. It runs, and its
-        # verdict is in the log, but it does not hold the release: a red here is
-        # most often n8n having hardened a requirement, and in that case the
-        # release being blocked would be the release that FIXES it.
-        #
-        # The gate that does audit the unpublished artefact is the package
-        # constraints gate above. The analyser run that judges THIS version is
-        # the blocking one after the publish step.
-        #
-        # Not pinned to a version, deliberately — see the same note in ci.yml.
-        # Do not "fix" a red by pinning the analyser.
-        run: npm run scan
-
-      - name: Note the pre-publish analyser result
-        if: steps.scan_before.outcome == 'failure'
-        run: |
-          echo "::warning::The official analyser did not report a pass against the version currently on npm. That verdict is about the PREVIOUS release, not the one being published, so it does not stop this run — but if this release does not fix it, the blocking analyser step after the publish will fail. See docs/RELEASING.md."
 
       - name: Publish to npm
         id: publish
@@ -128,6 +114,35 @@ jobs:
         env:
           NPM_CONFIG_PROVENANCE: "true"
 
+      - name: Explain a failed release
+        if: failure()
+        run: |
+          case "${{ steps.publish.outcome }}" in
+            failure)
+              echo "::error::The publish step failed. The most likely cause is a MISSING npm TRUSTED PUBLISHER for n8n-nodes-factuarea: npm reports that as ENEEDAUTH, or as E404 on the package, and neither error mentions Trusted Publishing."
+              echo "::error::Configure it once on npmjs.com — see docs/RELEASING.md — with exactly this triple: owner 'factuarea', repository 'factuarea-n8n-nodes', workflow file 'release.yml'."
+              echo "::error::If this is the very first version, note that npm can only bind a Trusted Publisher to a package that already exists: publish 0.1.0 by hand once, then configure it. docs/RELEASING.md covers that case."
+              ;;
+            *)
+              echo "::error::A check failed before the publish step, so NOTHING was published. Fix the failing gate, then push the tag again."
+              ;;
+          esac
+
+  analyse:
+    name: Official n8n analyser
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
       - name: Official n8n analyser, against the version just published
         # This is the blocking analyser run: now that the version exists on npm,
         # the analyser can finally resolve and inspect the artefact this
@@ -137,21 +152,24 @@ jobs:
         # shipping a fix forward), so the point of the step is that it is
         # impossible to miss.
         #
-        # Not pinned to a version, deliberately — see the note in ci.yml.
+        # The analyser runs at the exact version written in the `scan` script of
+        # package.json — see the note in ci.yml.
         #
         # The registry needs a moment to serve a version it has just accepted,
         # so wait for it to report the version we published before asking the
         # analyser about it. Without the wait, the analyser can inspect the
         # PREVIOUS release and report on the wrong artefact.
-        # SCAN_VERSION pins the analyser to the version this run shipped. Without
-        # it the analyser resolves `latest` on its own, and the registry can keep
-        # serving the PREVIOUS release for a while after `npm view` already
-        # reports the new one — measured twice on 2026-09-05 (0.1.1 and 0.1.2):
-        # the step went red judging the artefact it was not asked about.
+        # SCAN_VERSION pins the package under analysis to the version this run
+        # shipped. Without it the analyser resolves `latest` on its own, and the
+        # registry can keep serving the PREVIOUS release for a while after
+        # `npm view` already reports the new one — measured twice on 2026-09-05
+        # (0.1.1 and 0.1.2): the step went red judging the artefact it was not
+        # asked about.
         env:
-          SCAN_VERSION: ${{ steps.version.outputs.version }}
+          SCAN_VERSION: ${{ needs.release.outputs.version }}
+          npm_config_ignore_scripts: "true" # the analyser is installed with `npx`
         run: |
-          version="${{ steps.version.outputs.version }}"
+          version="$SCAN_VERSION"
           for attempt in 1 2 3 4 5 6; do
             published="$(npm view n8n-nodes-factuarea version 2>/dev/null || true)"
             if [ "$published" = "$version" ]; then
@@ -163,19 +181,7 @@ jobs:
           done
           npm run scan
 
-      - name: Explain a failed release
+      - name: Explain a failed analysis
         if: failure()
         run: |
-          case "${{ steps.publish.outcome }}" in
-            failure)
-              echo "::error::The publish step failed. The most likely cause is a MISSING npm TRUSTED PUBLISHER for n8n-nodes-factuarea: npm reports that as ENEEDAUTH, or as E404 on the package, and neither error mentions Trusted Publishing."
-              echo "::error::Configure it once on npmjs.com — see docs/RELEASING.md — with exactly this triple: owner 'factuarea', repository 'factuarea-n8n-nodes', workflow file 'release.yml'."
-              echo "::error::If this is the very first version, note that npm can only bind a Trusted Publisher to a package that already exists: publish 0.1.0 by hand once, then configure it. docs/RELEASING.md covers that case."
-              ;;
-            success)
-              echo "::error::The publish SUCCEEDED and a later step failed, so version ${{ steps.version.outputs.version }} IS on npm. It cannot be edited: deprecate it and ship a fix forward as a new version — see docs/RELEASING.md."
-              ;;
-            *)
-              echo "::error::A check failed before the publish step, so NOTHING was published. Fix the failing gate, then push the tag again."
-              ;;
-          esac
+          echo "::error::The publish SUCCEEDED and the analysis failed, so version ${{ needs.release.outputs.version }} IS on npm. It cannot be edited: deprecate it and ship a fix forward as a new version — see docs/RELEASING.md."

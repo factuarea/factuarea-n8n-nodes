@@ -36,6 +36,14 @@
  */
 
 /**
+ * The base URL would send the API key unencrypted.
+ *
+ * Nothing leaves the node: this is raised before a request is built.
+ */
+export const ERROR_BASE_URL_NOT_SECURE =
+	'The Base URL of the Factuarea API credential must start with https://, so the API key was not sent. Plain http:// is accepted only for localhost and other loopback addresses. Edit the credential (the default is https://api.factuarea.com/v1) and try again.';
+
+/**
  * The receiving URL was refused by Factuarea.
  *
  * Two measured causes, both permanent and both fixed the same way. Factuarea

@@ -140,7 +140,9 @@ to keep, and why.
 
 | Requirement | Why |
 | --- | --- |
-| `permissions: id-token: write` on the publishing job | Without it there is no OIDC token, and Trusted Publishing cannot authenticate. |
+| `permissions: id-token: write` on the publishing job, and on no other | Without it there is no OIDC token, and Trusted Publishing cannot authenticate. |
+| Nothing downloaded at run time in the publishing job | The job that can publish runs only this repository and its lockfile. The analyser is downloaded when it runs, so it has its own job. |
+| `npm ci --ignore-scripts` and an exact npm version | Dependency install scripts do not run where the publishing token is. |
 | npm **>= 11.5.1** in the runner | Earlier npm does not support Trusted Publishing. `actions/setup-node` ships an older npm, so the workflow installs a known-good version explicitly. |
 | `NPM_CONFIG_PROVENANCE: "true"` | Attaches the provenance attestation to the publish. `publishConfig.provenance` in `package.json` says the same thing; both are set so neither alone is load-bearing. |
 | No `NPM_TOKEN` secret | A long-lived token is the credential Trusted Publishing exists to remove. If one is ever added, publishing may keep working while silently ceasing to be attested. |
@@ -157,7 +159,7 @@ to keep, and why.
 | `npm test` | The package's own test suite, on Node's native test runner. |
 | `npm run lint:english` | No Spanish in `src`, `docs`, `README.md` or `CHANGELOG.md`. See [ENGLISH-ONLY.md](ENGLISH-ONLY.md). |
 | `npm run lint:package` | MIT licence, empty runtime `dependencies`, no `process.env` access, no filesystem access, checked against the **artefact npm would publish** rather than against the source tree. |
-| `npm run scan` | The official `@n8n/scan-community-package` analyser. |
+| `npm run scan` | The official `@n8n/scan-community-package` analyser, at the version written in the script. |
 
 **Before the first publish, `npm run verify` ends red on its last step and that is
 expected.** The analyser resolves the package from npm, and until `0.1.0` exists
@@ -169,12 +171,20 @@ already carries that guard, in the one place where it retires itself.
 
 Two things about the scan gate that look like bugs and are not:
 
-**It is not pinned to a version.** The analyser runs at whatever version is
-current. Pinning it would produce a reproducible green that can be lying the day
-n8n hardens a requirement. We would rather CI go red the day the rule changes,
-which is when we want to know, than the day we try to publish. The cost is
-accepted: an occasional red that our own change did not cause. Do not "fix" it by
-pinning.
+**It runs at an exact version.** The analyser is downloaded when it runs, so the
+version is written in the `scan` script and changes only through a reviewed
+commit. n8n hardens its rules in new analyser releases, and Dependabot does not
+see a version written inside a script: **before each release, move the pin to the
+newest version that is at least 7 days old** and run `npm run scan`.
+
+```bash
+npm view @n8n/scan-community-package time --json   # versions and their dates
+```
+
+Before publishing, the analyser can also judge the working tree itself: build,
+then run `npx --yes @n8n/scan-community-package@<version> .` from the repository
+root. That local run skips the provenance and source checks, which only exist
+after publishing.
 
 **It asserts on the analyser's output, not on its exit code.** The official CLI
 prints a failure line and still exits `0`; only an internal crash exits non-zero.
@@ -193,27 +203,16 @@ the artefact you are about to ship, and it runs on the unpublished tree.
 That last property has a consequence for both workflows, and it is written out
 here because reading either file in isolation invites the wrong conclusion.
 
-**In `release.yml` there are two analyser runs, and only the second one gates.**
-
-| Step | When | Judges | Effect on the release |
-| --- | --- | --- | --- |
-| `Official n8n analyser, against the version currently on npm` | Before `npm publish` | The **previous** release | `continue-on-error: true`. It **does not hold the release**: a red prints a warning and the run goes on. |
-| `Official n8n analyser, against the version just published` | After `npm publish` | The version this run shipped | **Blocking.** A red fails the workflow. |
-
-The pre-publish run cannot gate on anything meaningful, because the artefact it
-would have to judge is not on npm yet — it inspects the version already published,
-so it is describing the past. Letting it block would also invert the intent: the
-likeliest cause of a red there is n8n having hardened a requirement, and the
-release it would stop is precisely the one that **fixes** it. So it runs, its
-verdict goes in the log, and a failure adds a warning pointing back here.
-
-The post-publish run is the one that judges this release. It first polls
-`npm view n8n-nodes-factuarea version` until the registry serves the version just
-published — a new version takes a moment to become readable, and without the wait
-the analyser would inspect the previous one and report on the wrong artefact — and
-only then scans. It cannot prevent the publish, since npm versions are immutable
-once accepted; what it does is make a bad release impossible to miss. The remedy
-is the one below: deprecate it and ship a fix forward.
+**In `release.yml` the analyser runs once, after publishing, and it gates.** It is
+the `analyse` job, which needs the publishing job and holds no publishing token.
+It first polls `npm view n8n-nodes-factuarea version` until the registry serves
+the version just published — a new version takes a moment to become readable, and
+without the wait the analyser would inspect the previous one and report on the
+wrong artefact — and only then scans. It cannot prevent the publish, since npm
+versions are immutable once accepted; what it does is make a bad release
+impossible to miss. The remedy is the one below: deprecate it and ship a fix
+forward. A red caused by the network can be retried with "Re-run failed jobs",
+which does not publish again.
 
 **In `ci.yml` the analyser gate carries one guard, and only one.** Before running,
 the job asks npm whether the package exists:

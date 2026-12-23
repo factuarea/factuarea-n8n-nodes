@@ -87,7 +87,7 @@ The node uses one credential type, **Factuarea API**, with four fields:
 | Field | What it is |
 | --- | --- |
 | **API Key** | An API key from Factuarea (**Settings > Developers > API keys**). Stored encrypted by n8n and masked in the editor. |
-| **Base URL** | Root of the Factuarea public API including the version segment, and nothing after it. Defaults to `https://api.factuarea.com/v1`. Change it only if the key belongs to a different Factuarea environment. **Do not put a company in it**: the event catalogue and the credential test hang from this same root, and a base URL carrying a company breaks both. |
+| **Base URL** | Root of the Factuarea public API including the version segment, and nothing after it. Defaults to `https://api.factuarea.com/v1`. Change it only if the key belongs to a different Factuarea environment. It must start with `https://`; plain `http://` is accepted only for `localhost` and other loopback addresses. **Do not put a company in it**: the event catalogue and the credential test hang from this same root, and a base URL carrying a company breaks both. |
 | **Default Company ID** | Optional. UUID of the Factuarea company this key works with, used by a trigger that leaves its own **Company ID** field empty. Fill it in when the account works with a single company, so it is typed once instead of once per workflow. |
 | **Default Account ID** | Optional. UUID of the Factuarea account this key belongs to, used by a trigger in **Account** mode that leaves its own **Account ID** field empty. You type it: the node never derives it from the key. Company mode ignores it. |
 

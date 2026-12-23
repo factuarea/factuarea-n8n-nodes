@@ -109,6 +109,7 @@ import type {
 	WebhookEndpointV1,
 	WebhookEndpointWithSecretV1,
 } from './types';
+import { assertSecureUrl } from './secureUrl';
 
 /** Error code the API emits when the egress policy refuses the target host. */
 const CODE_INVALID_URL_TARGET = 'invalid_url_target';
@@ -547,6 +548,9 @@ export function createFactuareaApiClient(
 	options: FactuareaApiClientOptions,
 ): FactuareaApiClient {
 	const baseUrl = normaliseBaseUrl(options.baseUrl);
+
+	// The one door of every exchange: nothing is built towards a plain address.
+	assertSecureUrl(baseUrl);
 
 	/**
 	 * `Authorization: Bearer` and not `X-API-Key`: the API accepts both and
